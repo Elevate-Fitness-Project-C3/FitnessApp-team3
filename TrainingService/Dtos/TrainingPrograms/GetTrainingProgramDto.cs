@@ -9,7 +9,7 @@ namespace TrainingService.Dtos.TrainingPrograms {
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
 
-        public TrainingProgramStatus Status { get; set; } = TrainingProgramStatus.Draft;
+        public TrainingProgramStatus Status { get; set; } 
 
         public FitnessGoal Goal { get; set; }
 

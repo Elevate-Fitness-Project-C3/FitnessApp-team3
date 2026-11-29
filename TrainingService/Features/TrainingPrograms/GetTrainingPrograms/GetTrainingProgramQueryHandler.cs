@@ -21,6 +21,18 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingPrograms {
 
         async Task<RequestResponse<PaginatedResult<GetTrainingProgramDto>>> IRequestHandler<GetTrainingProgramQuery, RequestResponse<PaginatedResult<GetTrainingProgramDto>>>.Handle(GetTrainingProgramQuery request, CancellationToken cancellationToken) {
 
+            if(request == null) 
+                throw new ArgumentNullException(nameof(request));
+
+            if (request.requestDto == null)
+                return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = "Request DTO cannot be null."
+                };
+
+
+
             var training = trainingProgramRepository.GetAll().AsNoTracking().Where(e => !e.IsDeleted);
 
             var totalCount = await training.CountAsync(cancellationToken);
