@@ -9,6 +9,7 @@ using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Handlers;
 using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Orchestrators;
 using FitnessProfileService.Features.OnBoarding.Set_training_preferences.Commands;
 using FitnessProfileService.Features.OnBoarding.Set_training_preferences.Endpoints;
+using FitnessProfileService.Features.View_BMI_and_Weight_Change_.EndPoints;
 using FitnessProfileService.Infrastructure;
 using FitnessProfileService.Infrastructure.Persistence;
 using FluentValidation;
@@ -63,6 +64,7 @@ app.MapUpdateTrainingPreferencesEndpoint();
 app.MapViewFintnessProfile();
 app.MapUpdateBodyMeasurement();
 app.MapBodyMeasurements();
+app.MapGetBodyAssessmentEndpoint();
 
 // Apply EF Core Migrations
 using (var scope = app.Services.CreateScope())
