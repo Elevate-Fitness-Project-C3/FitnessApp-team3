@@ -49,4 +49,14 @@ public static class TrainingProgramVMMapper{
             DayNumber = viewModel.DayNumber
         };
     }
+
+    public static ProgramPublishReadinessVM ToVM(this ProgramPublishReadinessDto dto) {
+        return new ProgramPublishReadinessVM {
+            TrainingProgramId = dto.TrainingProgramId,
+            IsReady = dto.IsReady,
+            RequiredSlots = dto.RequiredSlots,
+            AssignedSlots = dto.AssignedSlots,
+            Errors = dto.Errors
+        };
+    }
 }

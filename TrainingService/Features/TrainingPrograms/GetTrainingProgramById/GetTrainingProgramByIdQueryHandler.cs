@@ -37,7 +37,8 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingProgramById {
                     RequiredLevel = x.RequiredLevel,
                     AccessType = x.AccessType,
                     DurationWeeks = x.DurationWeeks,
-                    DaysPerWeek = x.DaysPerWeek
+                    DaysPerWeek = x.DaysPerWeek,
+                    Goal = x.Goal
                 })
                 .FirstOrDefaultAsync(cancellationToken); 
             

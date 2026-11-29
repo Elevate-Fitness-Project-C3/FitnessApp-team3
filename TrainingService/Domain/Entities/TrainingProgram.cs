@@ -1,7 +1,6 @@
 ﻿using FitnessProfileService.Common.Enums;
 using TrainingService.Domain.Common;
 using TrainingService.Domain.Enums;
-//using FitnessProfileService.Common.Enums;
 
 
 
@@ -16,7 +15,6 @@ namespace TrainingService.Domain.Entities
 
         public TrainingProgramStatus Status { get; set; } = TrainingProgramStatus.Draft;
 
-        //Shared with the user profile
         public   FitnessGoal Goal { get; set; } 
 
         public TrainingLevel RequiredLevel { get; set; }
@@ -25,7 +23,10 @@ namespace TrainingService.Domain.Entities
         public int DaysPerWeek { get; set; }
 
         public ProgramAccessType AccessType { get; set; }
-       
+
+        public DateTime? PublishedAt { get; set; }
+
+        public DateTime? ArchivedAt { get; set; }
 
         public ICollection<ProgramWorkout> ProgramWorkouts { get; set; } = new List<ProgramWorkout>();
     }
