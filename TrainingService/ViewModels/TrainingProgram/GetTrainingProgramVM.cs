@@ -19,5 +19,8 @@ namespace TrainingService.ViewModels.TrainingProgram {
 
         public ProgramAccessType AccessType { get; set; }
 
+        public bool IsLocked { get; set; }
+
+
     }
 }

@@ -2,12 +2,14 @@
 using TrainingService.Dtos.Shared;
 using TrainingService.Dtos.TrainingPrograms;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram;
+using TrainingService.Features.TrainingPrograms.BrowsePublishedPrograms;
 using TrainingService.Features.TrainingPrograms.CheckProgramPublishReadiness;
 using TrainingService.Features.TrainingPrograms.CreateTrainingProgram;
-using TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms;
+using TrainingService.Features.TrainingPrograms.GetPublishedProgramDetails;
 using TrainingService.Features.TrainingPrograms.GetTrainingProgramById;
 using TrainingService.Features.TrainingPrograms.GetTrainingPrograms;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram;
+using TrainingService.ViewModels.Shared;
 using TrainingService.ViewModels.TrainingProgram;
 
 namespace TrainingService.Features.TrainingPrograms;
@@ -33,7 +35,7 @@ public static class TrainingProgramEndpoints {
 
 
 
-        group.MapGet("/", async ([AsParameters] GetTrainingProgramRequestVM viewModel, ISender sender, CancellationToken cancellationToken) => {
+        group.MapGet("/", async ([AsParameters] RequestPaginatedVM viewModel, ISender sender, CancellationToken cancellationToken) => {
 
             var query = new GetTrainingProgramQuery(viewModel.ToDto());
 
@@ -45,16 +47,16 @@ public static class TrainingProgramEndpoints {
         }).WithName("GetAllTrainingPrograms");
 
 
-        group.MapGet("/published", async ([AsParameters] GetTrainingProgramRequestVM viewModel, ISender sender, CancellationToken cancellationToken) => {
+        group.MapGet("/catalog", async ([AsParameters] RequestPaginatedVM viewModel, ISender sender, CancellationToken cancellationToken) => {
 
-            var query = new GetPublishedTrainingProgramsQuery(viewModel.ToDto());
+            var query = new BrowsePublishedProgramsQuery(viewModel.ToDto());
 
             var result = await sender.Send(query, cancellationToken);
 
             var response = EndpointResponse<PaginatedResult<GetTrainingProgramDto>>.FromResult(result);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("GetPublishedTrainingPrograms");
+        }).WithName("Catalog");//.RequireAuthorization(); ;
 
 
 
@@ -83,6 +85,22 @@ public static class TrainingProgramEndpoints {
 
             return Results.Json(response, statusCode: result.StatusCode);
         }).WithName("CheckProgramPublishReadiness");
+
+        group.MapGet("/{programId:guid}/published-details", async (Guid programId, ISender sender, CancellationToken cancellationToken) => {
+            var result = await sender.Send(new GetPublishedProgramDetailsQuery(programId), cancellationToken);
+
+            var mappedResult = new RequestResponse<PublishedProgramDetailsVM> {
+                Data = result.Data?.ToVM(),
+                Success = result.Success,
+                StatusCode = result.StatusCode,
+                Message = result.Message
+            };
+
+            var response = EndpointResponse<PublishedProgramDetailsVM>.FromResult(mappedResult);
+
+            return Results.Json(response, statusCode: result.StatusCode);
+        }).WithName("GetPublishedProgramDetails");//.RequireAuthorization(); ;
+
 
 
         group.MapPatch("/{programId:guid}/publish", async (Guid programId,ISender sender, CancellationToken cancellationToken) => {

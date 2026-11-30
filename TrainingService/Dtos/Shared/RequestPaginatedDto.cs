@@ -1,6 +1,6 @@
-﻿namespace TrainingService.Dtos.Exercises
+﻿namespace TrainingService.Dtos.Shared
 {
-    public class GetTrainingProgramRequestDto
+    public class RequestPaginatedDto
     {
         public int PageIndex { get; set; } = 0;
         public int PageSize { get; set; } = 10;
