@@ -34,7 +34,6 @@ public class GetMealRecommendationsOrchestratorHandler :
         var targetResult = await _mediator.Send(
             new GetDailyCalorieTargetOrchestrator(
                 request.UserId), ct);
-
         var target = targetResult.IsSuccess
             ? targetResult.Value
             : null;

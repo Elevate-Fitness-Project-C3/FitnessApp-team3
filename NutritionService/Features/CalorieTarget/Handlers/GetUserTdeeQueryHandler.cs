@@ -1,56 +1,116 @@
-﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
-using NutritionService.Domain.Entities;
-using NutritionService.Domain.Repositories;
+﻿using System.Net;
+using System.Text.Json;
+using MediatR;
 using NutritionService.Features.CalorieTarget.DTOs;
 using NutritionService.Features.CalorieTarget.Enums;
 using NutritionService.Features.CalorieTarget.Queries;
 
 namespace NutritionService.Features.CalorieTarget.Handlers
 {
-    public class GetUserTdeeQueryHandler : IRequestHandler<GetUserTdeeQuery, FitnessProfileTdeeDto>
+    public class GetUserTdeeQueryHandler
+        : IRequestHandler<
+            GetUserTdeeQuery,
+            FitnessProfileTdeeDto>
     {
-        private readonly IGenericRepository<UserTdeeSnapshot> _repo;
-        private readonly ILogger<GetUserTdeeQueryHandler> _logger;
+        public const string ClientName = "FitnessProfile";
 
+        private readonly IHttpClientFactory _httpFactory;
+        private readonly ILogger<GetUserTdeeQueryHandler>_logger;
         public GetUserTdeeQueryHandler(
-            IGenericRepository<UserTdeeSnapshot> repo,
+            IHttpClientFactory httpFactory,
             ILogger<GetUserTdeeQueryHandler> logger)
         {
-            _repo = repo;
+            _httpFactory = httpFactory;
             _logger = logger;
         }
 
-        public async Task<FitnessProfileTdeeDto> Handle(GetUserTdeeQuery request, CancellationToken ct)
+        public async Task<FitnessProfileTdeeDto> Handle(
+            GetUserTdeeQuery request,
+            CancellationToken ct)
         {
-            if (request.UserId == Guid.Empty)
+            try
             {
+                var client = _httpFactory
+                    .CreateClient(ClientName);
+
+                using var response = await client.GetAsync(
+                    "api/fitness-profiles/me/tdee",ct);
+
+                if (response.StatusCode
+                    is HttpStatusCode.NotFound
+                    or HttpStatusCode.UnprocessableEntity)
+                {
+                    return new FitnessProfileTdeeDto(
+                        FitnessProfileTdeeStatus
+                            .ProfileIncomplete,
+                        Tdee: null,
+                        ErrorMessage:
+                            "User fitness profile is " +
+                            "incomplete or missing.");
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "FitnessProfileService returned " +
+                        "status code {StatusCode}.",
+                        (int)response.StatusCode);
+
+                    return new FitnessProfileTdeeDto(
+                        FitnessProfileTdeeStatus
+                            .ServiceUnavailable,
+                        Tdee: null,
+                        ErrorMessage:
+                            "Fitness profile service is " +
+                            "currently unavailable.");
+                }
+
+                var payload = await response.Content
+                    .ReadFromJsonAsync<TdeeResponseDto>(ct);
+
+                if (payload?.Tdee is null or <= 0)
+                {
+                    _logger.LogWarning(
+                        "FitnessProfileService returned " +
+                        "missing or invalid TDEE payload.");
+
+                    return new FitnessProfileTdeeDto(
+                        FitnessProfileTdeeStatus
+                            .ProfileIncomplete,
+                        Tdee: null,
+                        ErrorMessage:
+                            "TDEE value is missing or " +
+                            "invalid in fitness profile.");
+                }
+
                 return new FitnessProfileTdeeDto(
-                    FitnessProfileTdeeStatus.ProfileIncomplete,
-                    Tdee: null,
-                    ErrorMessage: "Invalid user identifier.");
+                    FitnessProfileTdeeStatus.Available,
+                    Tdee: payload.Tdee.Value,
+                    CalculatedAt: payload.CalculatedAt);
             }
-
-            var snapshot = await _repo.GetAll()
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.UserId == request.UserId, ct);
-
-            if (snapshot is null || snapshot.Tdee <= 0)
+            catch (Exception ex) when (
+                (ex is HttpRequestException
+                    or JsonException
+                    or TaskCanceledException)
+                && !ct.IsCancellationRequested)
             {
-                _logger.LogInformation(
-                    "No valid TDEE snapshot found for UserId {UserId}.",
-                    request.UserId);
+                _logger.LogError(
+                    ex,
+                    "Failed to retrieve TDEE from " +
+                    "FitnessProfileService.");
 
                 return new FitnessProfileTdeeDto(
-                    FitnessProfileTdeeStatus.ProfileIncomplete,
+                    FitnessProfileTdeeStatus
+                        .ServiceUnavailable,
                     Tdee: null,
-                    ErrorMessage: "User fitness profile is incomplete or TDEE has not been calculated yet.");
+                    ErrorMessage:
+                        "Unable to reach " +
+                        "FitnessProfileService.");
             }
-
-            return new FitnessProfileTdeeDto(
-                FitnessProfileTdeeStatus.Available,
-                Tdee: snapshot.Tdee,
-                CalculatedAt: snapshot.CalculatedAt);
         }
+
+        private sealed record TdeeResponseDto(
+            decimal? Tdee,
+            DateTime? CalculatedAt);
     }
 }
