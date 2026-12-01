@@ -4,18 +4,19 @@ using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Dtos.Shared;
 using TrainingService.Dtos.TrainingPrograms;
+using TrainingService.Features.TrainingPrograms.BrowsePublishedPrograms;
 using TrainingService.Infrastructure.DataAccess;
 
 namespace TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms {
-    public class GetPublishedTrainingProgramsQueryHandler : IRequestHandler<GetPublishedTrainingProgramsQuery, RequestResponse<PaginatedResult<GetTrainingProgramDto>>>{
+    public class BrowsePublishedProgramsQueryHandler : IRequestHandler<BrowsePublishedProgramsQuery, RequestResponse<PaginatedResult<GetTrainingProgramDto>>>{
 
         private readonly IGenericRepository<TrainingProgram> trainingProgramRepository;
 
-        public GetPublishedTrainingProgramsQueryHandler(IGenericRepository<TrainingProgram> trainingProgramRepository) {
+        public BrowsePublishedProgramsQueryHandler(IGenericRepository<TrainingProgram> trainingProgramRepository) {
             this.trainingProgramRepository = trainingProgramRepository;
         }
 
-        public async Task<RequestResponse<PaginatedResult<GetTrainingProgramDto>>> Handle(GetPublishedTrainingProgramsQuery request, CancellationToken cancellationToken) {
+        public async Task<RequestResponse<PaginatedResult<GetTrainingProgramDto>>> Handle(BrowsePublishedProgramsQuery request, CancellationToken cancellationToken) {
 
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
@@ -29,31 +30,26 @@ namespace TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms
 
 
 
-            var training =trainingProgramRepository.GetAll().AsNoTracking()
+            var query =  trainingProgramRepository.GetAll().AsNoTracking()
                 .Where(x => x.Status == TrainingProgramStatus.Published
-                            && !x.IsDeleted);
+                            && !x.IsDeleted).AsQueryable();
 
-            var totalCount = await training.CountAsync(cancellationToken);
-
-            var items = await training
-                .OrderBy(e => e.Id)
-                .Skip(request.RequestDto.PageIndex * request.RequestDto.PageSize)
-                .Take(request.RequestDto.PageSize)
-                .Select(d => new GetTrainingProgramDto {
-                    Id = d.Id,
-                    Title = d.Title,
-                    Description = d.Description,
-                    Status = d.Status,
-                    Goal = d.Goal,
-                    RequiredLevel = d.RequiredLevel,
-                    DurationWeeks = d.DurationWeeks,
-                    DaysPerWeek = d.DaysPerWeek,
-                    AccessType = d.AccessType
-                })
-                .ToListAsync(cancellationToken);
+            var totalCount = await query.CountAsync(cancellationToken);
+           
+            var programs = await query.OrderBy(x => x.Title).Select(x => new GetTrainingProgramDto {
+                                Id = x.Id,
+                                Title = x.Title,
+                                Goal = x.Goal,
+                                RequiredLevel = x.RequiredLevel,
+                                DurationWeeks = x.DurationWeeks,
+                                DaysPerWeek = x.DaysPerWeek,
+                                AccessType = x.AccessType,
+                                IsLocked = x.AccessType == ProgramAccessType.Premium ? true : false
+            })
+                            .ToListAsync(cancellationToken);
 
             var result = PaginatedResult<GetTrainingProgramDto>.Create(
-                items,
+                programs,
                 totalCount,
                 request.RequestDto.PageIndex,
                 request.RequestDto.PageSize);

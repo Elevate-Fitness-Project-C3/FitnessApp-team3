@@ -35,6 +35,13 @@ namespace TrainingService.Features.ProgramWorkouts.GetProgramWorkouts {
                     };
                 }
 
+            if (workouts.Count == 0) 
+                return new RequestResponse<List<GetProgramWorkoutDto>> {
+                    Success = false,
+                    StatusCode = 404,
+                    Message = "No workouts found for the specified training program."
+                };
+
                 return new RequestResponse<List<GetProgramWorkoutDto>> {
                     Data = workouts,
                     Success = true,

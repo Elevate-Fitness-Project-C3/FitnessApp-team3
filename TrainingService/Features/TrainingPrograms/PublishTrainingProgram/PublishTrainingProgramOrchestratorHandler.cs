@@ -17,23 +17,25 @@ namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram {
         }
         public async Task<RequestResponse<Guid>> Handle(PublishTrainingProgramOrchestrator request, CancellationToken cancellationToken) {
 
+            if (request == null)
+                return new RequestResponse<Guid> {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = "Request cannot be null."
+                };
+
+            if (request.TrainingProgramId == Guid.Empty)
+                return new RequestResponse<Guid> {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = "Program Id is required."
+                };
+
 
             await unitOfWork.BeginTransactionAsync();
 
             try {
-                if (request == null)
-                    return new RequestResponse<Guid> {
-                        Success = false,
-                        StatusCode = 400,
-                        Message = "Request cannot be null."
-                    };
-
-                if (request.TrainingProgramId == Guid.Empty)
-                    return new RequestResponse<Guid> {
-                        Success = false,
-                        StatusCode = 400,
-                        Message = "Program Id is required."
-                    };
+                
 
                 var readiness = await mediator.Send(new CheckProgramPublishReadinessQuery(request.TrainingProgramId),cancellationToken);
 

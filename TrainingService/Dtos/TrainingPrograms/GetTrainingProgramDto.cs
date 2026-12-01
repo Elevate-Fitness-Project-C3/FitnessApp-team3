@@ -20,6 +20,8 @@ namespace TrainingService.Dtos.TrainingPrograms {
 
         public ProgramAccessType AccessType { get; set; }
 
+        public bool IsLocked { get; set; }
+
 
 
     }

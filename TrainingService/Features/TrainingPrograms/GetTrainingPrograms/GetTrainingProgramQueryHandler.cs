@@ -41,6 +41,7 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingPrograms {
                 .OrderBy(e => e.Id)
                 .Skip(request.requestDto.PageIndex * request.requestDto.PageSize)
                 .Take(request.requestDto.PageSize)
+                .OrderByDescending(e => e.CreatedAt)
                 .Select(d => new GetTrainingProgramDto {
                     Id = d.Id,
                     Title = d.Title,
@@ -53,6 +54,15 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingPrograms {
                     AccessType = d.AccessType
                 })
                 .ToListAsync(cancellationToken);
+
+            if (items == null || !items.Any())
+                return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
+                    Success = false,
+                    StatusCode = 404,
+                    Message = "No training programs found."
+                };
+
+
 
             var result = PaginatedResult<GetTrainingProgramDto>.Create(
                 items,

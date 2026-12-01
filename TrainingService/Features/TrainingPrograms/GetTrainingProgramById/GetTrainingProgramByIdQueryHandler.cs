@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
+using TrainingService.Domain.Enums;
 using TrainingService.Dtos.Shared;
 using TrainingService.Dtos.TrainingPrograms;
 using TrainingService.Infrastructure.DataAccess;
@@ -38,9 +39,10 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingProgramById {
                     AccessType = x.AccessType,
                     DurationWeeks = x.DurationWeeks,
                     DaysPerWeek = x.DaysPerWeek,
-                    Goal = x.Goal
-                })
-                .FirstOrDefaultAsync(cancellationToken); 
+                    Goal = x.Goal,
+                    IsLocked = x.AccessType == ProgramAccessType.Premium ? true : false
+
+                }).FirstOrDefaultAsync(cancellationToken); 
             
             
             if (trainingProgram == null)
