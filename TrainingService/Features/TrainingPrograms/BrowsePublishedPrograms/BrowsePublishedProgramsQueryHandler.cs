@@ -29,24 +29,30 @@ namespace TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms
                 };
 
 
-
-            var query =  trainingProgramRepository.GetAll().AsNoTracking()
-                .Where(x => x.Status == TrainingProgramStatus.Published
-                            && !x.IsDeleted).AsQueryable();
+            var query = trainingProgramRepository.GetAll()
+                .AsNoTracking()
+                .Where(x =>
+                    x.Status == TrainingProgramStatus.Published &&
+                    !x.IsDeleted);
 
             var totalCount = await query.CountAsync(cancellationToken);
-           
-            var programs = await query.OrderBy(x => x.Title).Select(x => new GetTrainingProgramDto {
-                                Id = x.Id,
-                                Title = x.Title,
-                                Goal = x.Goal,
-                                RequiredLevel = x.RequiredLevel,
-                                DurationWeeks = x.DurationWeeks,
-                                DaysPerWeek = x.DaysPerWeek,
-                                AccessType = x.AccessType,
-                                IsLocked = x.AccessType == ProgramAccessType.Premium ? true : false
-            })
-                            .ToListAsync(cancellationToken);
+
+            var programs = await query
+                .OrderBy(x => x.Title)
+                .ThenBy(x => x.Id)
+                .Skip((request.RequestDto.PageIndex - 1) * request.RequestDto.PageSize)
+                .Take(request.RequestDto.PageSize)
+                .Select(x => new GetTrainingProgramDto {
+                    Id = x.Id,
+                    Title = x.Title,
+                    Goal = x.Goal,
+                    RequiredLevel = x.RequiredLevel,
+                    DurationWeeks = x.DurationWeeks,
+                    DaysPerWeek = x.DaysPerWeek,
+                    AccessType = x.AccessType,
+                    IsLocked = x.AccessType == ProgramAccessType.Premium
+                })
+                .ToListAsync(cancellationToken);
 
             var result = PaginatedResult<GetTrainingProgramDto>.Create(
                 programs,
@@ -54,13 +60,11 @@ namespace TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms
                 request.RequestDto.PageIndex,
                 request.RequestDto.PageSize);
 
-
-
             return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
                 Data = result,
-                StatusCode = 200,
                 Success = true,
-                Message = $"Published training programs retrieved successfully. with total count {totalCount}"
+                StatusCode = 200,
+                Message = "Published training programs retrieved successfully."
             };
         }
     }

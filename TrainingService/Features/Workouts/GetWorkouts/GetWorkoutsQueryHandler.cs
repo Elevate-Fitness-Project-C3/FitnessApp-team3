@@ -55,9 +55,7 @@ namespace TrainingService.Features.Workouts.GetWorkouts {
             var items = await workouts
                 .OrderByDescending(w => w.CreatedAt)
                 .ThenBy(w => w.Id)
-                .Skip(request.Request.PageIndex *
-                      request.Request.PageSize)
-                .Take(request.Request.PageSize)
+                .Skip((request.Request.PageIndex - 1) * request.Request.PageSize)
                 .Select(w => new GetWorkoutDto {
                     Id = w.Id,
                     Title = w.Title,
