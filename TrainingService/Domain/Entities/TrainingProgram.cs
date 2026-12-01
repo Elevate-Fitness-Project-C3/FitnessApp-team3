@@ -1,5 +1,9 @@
-﻿using TrainingService.Domain.Common;
+﻿using FitnessProfileService.Common.Enums;
+using TrainingService.Domain.Common;
 using TrainingService.Domain.Enums;
+
+
+
 
 namespace TrainingService.Domain.Entities
 {
@@ -9,19 +13,22 @@ namespace TrainingService.Domain.Entities
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
 
-        //Shared with the user profile
-        //public FitnessGoal Goal { get; set; }
+        public TrainingProgramStatus Status { get; set; } = TrainingProgramStatus.Draft;
+
+        public   FitnessGoal Goal { get; set; } 
+
         public TrainingLevel RequiredLevel { get; set; }
 
         public int DurationWeeks { get; set; }
         public int DaysPerWeek { get; set; }
 
         public ProgramAccessType AccessType { get; set; }
-        public TrainingProgramStatus Status { get; set; }
-            = TrainingProgramStatus.Draft;
 
-        public ICollection<ProgramWorkout> ProgramWorkouts { get; set; }
-            = new List<ProgramWorkout>();
+        public DateTime? PublishedAt { get; set; }
+
+        public DateTime? ArchivedAt { get; set; }
+
+        public ICollection<ProgramWorkout> ProgramWorkouts { get; set; } = new List<ProgramWorkout>();
     }
 
 }

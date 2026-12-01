@@ -1,0 +1,67 @@
+﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
+using TrainingService.Domain.Entities;
+using TrainingService.Domain.Enums;
+using TrainingService.Dtos.Shared;
+using TrainingService.Dtos.TrainingPrograms;
+using TrainingService.Features.TrainingPrograms.BrowsePublishedPrograms;
+using TrainingService.Infrastructure.DataAccess;
+
+namespace TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms {
+    public class BrowsePublishedProgramsQueryHandler : IRequestHandler<BrowsePublishedProgramsQuery, RequestResponse<PaginatedResult<GetTrainingProgramDto>>>{
+
+        private readonly IGenericRepository<TrainingProgram> trainingProgramRepository;
+
+        public BrowsePublishedProgramsQueryHandler(IGenericRepository<TrainingProgram> trainingProgramRepository) {
+            this.trainingProgramRepository = trainingProgramRepository;
+        }
+
+        public async Task<RequestResponse<PaginatedResult<GetTrainingProgramDto>>> Handle(BrowsePublishedProgramsQuery request, CancellationToken cancellationToken) {
+
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
+
+            if (request.RequestDto == null)
+                return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = "Request DTO cannot be null."
+                };
+
+
+
+            var query =  trainingProgramRepository.GetAll().AsNoTracking()
+                .Where(x => x.Status == TrainingProgramStatus.Published
+                            && !x.IsDeleted).AsQueryable();
+
+            var totalCount = await query.CountAsync(cancellationToken);
+           
+            var programs = await query.OrderBy(x => x.Title).Select(x => new GetTrainingProgramDto {
+                                Id = x.Id,
+                                Title = x.Title,
+                                Goal = x.Goal,
+                                RequiredLevel = x.RequiredLevel,
+                                DurationWeeks = x.DurationWeeks,
+                                DaysPerWeek = x.DaysPerWeek,
+                                AccessType = x.AccessType,
+                                IsLocked = x.AccessType == ProgramAccessType.Premium ? true : false
+            })
+                            .ToListAsync(cancellationToken);
+
+            var result = PaginatedResult<GetTrainingProgramDto>.Create(
+                programs,
+                totalCount,
+                request.RequestDto.PageIndex,
+                request.RequestDto.PageSize);
+
+
+
+            return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
+                Data = result,
+                StatusCode = 200,
+                Success = true,
+                Message = $"Published training programs retrieved successfully. with total count {totalCount}"
+            };
+        }
+    }
+}
