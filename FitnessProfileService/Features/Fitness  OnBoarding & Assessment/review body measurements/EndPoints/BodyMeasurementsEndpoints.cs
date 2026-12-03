@@ -1,4 +1,5 @@
-﻿using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.Queries;
+﻿using FitnessApp.Authentication;
+using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.Queries;
 using FitnessProfileService.Features.Shared;
 using MediatR;
 
@@ -9,10 +10,10 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
         public static void MapBodyMeasurements(this IEndpointRouteBuilder app)
         {
             app.MapGet("api/body-measurements/latest", async (
-                IMediator mediator,
+                IMediator mediator, ICurrentUserService currentuserService,
                 CancellationToken cancellationToken) =>
             {
-                var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+                var userId = currentuserService.UserId;
 
                 var result = await mediator.Send(
                     new GetLatestBodyMeasurementQuery(userId),
@@ -25,13 +26,13 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
                         StatusCodes.Status200OK));
             })
             .WithTags("Body Measurements")
-            .WithSummary("Get latest body measurement");
+            .WithSummary("Get latest body measurement").RequireAuthorization();
 
             app.MapGet("api/body-measurements/history", async (
-                IMediator mediator,
+                IMediator mediator,ICurrentUserService currentuserService ,
                 CancellationToken cancellationToken) =>
             {
-                var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+                var userId = currentuserService.UserId;
 
                 var result = await mediator.Send(
                     new GetBodyMeasurementsHistoryQuery(userId),
@@ -44,7 +45,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
                         StatusCodes.Status200OK));
             })
             .WithTags("Body Measurements")
-            .WithSummary("Get body measurements history");
+            .WithSummary("Get body measurements history").RequireAuthorization();
         }
     }
 }
