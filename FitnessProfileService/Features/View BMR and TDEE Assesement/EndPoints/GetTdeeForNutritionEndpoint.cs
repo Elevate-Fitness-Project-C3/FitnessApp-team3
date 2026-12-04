@@ -1,33 +1,37 @@
-﻿using FitnessApp.Authentication;
+using FitnessApp.Authentication;
 using FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.Orchestrators;
 using FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.ViewModels;
-using Mapster;
 using MediatR;
 
-namespace FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.EndPoints
+namespace FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.EndPoints;
+
+public static class GetTdeeForNutritionEndpoint
 {
-    public static class GetTdeeForNutritionEndpoint
+    public static void MapGetTdeeForNutritionEndpoint(this IEndpointRouteBuilder app)
     {
-        public static void MapGetTdeeForNutritionEndpoint(this IEndpointRouteBuilder app)
+        app.MapGet("/api/fitness-profiles/me/tdee", async (
+            ICurrentUserService currentUser,
+            IMediator mediator,
+            CancellationToken cancellationToken) =>
         {
-            app.MapGet("/api/fitness-profile/assessment/nutrition", async (
-                ICurrentUserService CurrentUserService,
-                IMediator mediator,
-                CancellationToken cancellationToken) =>
-            {
-                var userId =CurrentUserService.UserId;
+            var assessment = await mediator.Send(
+                new GetFitnessAssessmentOrchestrator(currentUser.UserId),
+                cancellationToken);
 
-                var result = await mediator.Send(
-                    new GetTdeeForNutritionOrchestrator(userId),
-                    cancellationToken);
+            if (!assessment.IsAvailable ||
+                assessment.TdeeCaloriesPerDay is not decimal tdee || tdee <= 0)
+                return Results.UnprocessableEntity(new
+                {
+                    isAvailable = false,
+                    reason = assessment.UnavailableReason ?? "TDEE is unavailable."
+                });
 
-                var viewModel = result.Adapt<NutritionTdeeViewModel>();
-
-                return Results.Ok(viewModel);
-            })
-            .WithName("GetTdeeForNutrition")
-            .WithTags("Nutrition Assessment").RequireAuthorization()
-            .Produces<NutritionTdeeViewModel>();
-        }
+            return Results.Ok(new NutritionTdeeViewModel(tdee, DateTime.UtcNow));
+        })
+        .WithName("GetTdeeForNutrition")
+        .WithTags("Nutrition Assessment")
+        .RequireAuthorization()
+        .Produces<NutritionTdeeViewModel>()
+        .Produces(StatusCodes.Status422UnprocessableEntity);
     }
 }

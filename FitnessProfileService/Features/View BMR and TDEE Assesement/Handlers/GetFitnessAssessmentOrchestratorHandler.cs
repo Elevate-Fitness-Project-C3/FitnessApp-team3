@@ -33,6 +33,9 @@ namespace FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.Handlers
 
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
+            if (profile.DateOfBirth == default || profile.DateOfBirth > today)
+                return Unavailable("Date of birth is invalid.");
+
             var age = FitnessAssessmentCalculator.CalculateAge(
                 profile.DateOfBirth,
                 today);
@@ -45,6 +48,9 @@ namespace FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.Handlers
                 measurement.HeightCm,
                 age,
                 profile.Gender);
+
+            if (bmr <= 0)
+                return Unavailable("The supplied inputs do not yield a positive BMR estimate.");
 
             var tdee = FitnessAssessmentCalculator.CalculateTdee(
                 bmr,

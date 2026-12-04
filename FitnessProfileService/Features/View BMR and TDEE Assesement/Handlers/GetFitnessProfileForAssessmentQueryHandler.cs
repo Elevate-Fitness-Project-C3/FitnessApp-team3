@@ -17,7 +17,8 @@ namespace FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.Handlers
             CancellationToken cancellationToken)
         {
             return await repository.GetAll()
-                .Where(x => x.UserId == request.UserId)
+                .AsNoTracking()
+                .Where(x => x.UserId == request.UserId && x.IsOnboardingCompleted)
                 .ProjectToType<FitnessProfileAssessmentDto>()
                 .FirstOrDefaultAsync(cancellationToken);
         }
