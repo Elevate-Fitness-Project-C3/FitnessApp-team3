@@ -1,4 +1,5 @@
-﻿using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Orchestrators;
+﻿using FitnessApp.Authentication;
+using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Orchestrators;
 using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.ViewModels;
 using FitnessProfileService.Features.Shared;
 using MediatR;
@@ -11,13 +12,12 @@ namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Endpoint
             this IEndpointRouteBuilder app)
         {
             app.MapPost("api/fitness-profile/onboarding", async (
+                ICurrentUserService currentUser,
                 CompleteOnboardingViewModel viewModel,
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                // Temporary UserId until Identity integration.
-                var userId = Guid.Parse(
-                    "11111111-1111-1111-1111-111111111111");
+                var userId = currentUser.UserId;
 
                 var orchestrator = new CompleteOnboardingOrchestrator(
                     userId,
@@ -38,7 +38,8 @@ namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Endpoint
                         StatusCodes.Status200OK));
             })
             .WithTags("Fitness Onboarding")
-            .WithSummary("Complete fitness onboarding");
+            .WithSummary("Complete fitness onboarding")
+            .RequireAuthorization();
         }
     }
 }

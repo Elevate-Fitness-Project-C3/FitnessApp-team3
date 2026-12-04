@@ -1,4 +1,5 @@
 ﻿
+using FitnessApp.Authentication;
 using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_and_update_fitness_profile.Orchestrators;
 using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_and_update_fitness_profile.ViewModel;
 using FitnessProfileService.Features.Shared;
@@ -10,12 +11,12 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
     {
         public static void MapUpdateBodyMeasurement(this IEndpointRouteBuilder app)
         {
-            app.MapPut("api/fitness-profile", async (
+            app.MapPut("api/fitness-profile", async (ICurrentUserService currentUser,
                 UpdateFitnessProfileViewModel viewModel,
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+                var userId = currentUser.UserId;
 
                 await mediator.Send(
                     new UpdateFitnessProfileOrchestrator(
@@ -30,15 +31,17 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
                         StatusCodes.Status200OK));
             })
             .WithTags("Fitness Profile")
-            .WithSummary("Update fitness profile");
+            .WithSummary("Update fitness profile")
+            .RequireAuthorization();
         }
         public static void MapViewFintnessProfile(this IEndpointRouteBuilder app)
         {
             app.MapGet("api/fitness-profile", async (
+                ICurrentUserService currentUser,
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+                var userId = currentUser.UserId;
 
                 var result = await mediator.Send(
                     new GetFitnessProfileOrchestrator(userId),
@@ -51,7 +54,8 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
                         StatusCodes.Status200OK));
             })
             .WithTags("Fitness Profile")
-            .WithSummary("Get fitness profile");
+            .WithSummary("Get fitness profile")
+            .RequireAuthorization();
 
 
   
