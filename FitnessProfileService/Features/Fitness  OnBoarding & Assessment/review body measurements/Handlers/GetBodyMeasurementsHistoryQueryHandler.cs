@@ -2,6 +2,7 @@
 using FitnessProfileService.Domain.Repositories;
 using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.Dtos;
 using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.Queries;
+using FitnessProfileService.Features.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,16 +10,22 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
 {
     public class GetBodyMeasurementsHistoryQueryHandler(
         IGeneralRepository<BodyMeasurement> repository)
-        : IRequestHandler<GetBodyMeasurementsHistoryQuery, IReadOnlyList<BodyMeasurementResponseDto>>
+        : IRequestHandler<GetBodyMeasurementsHistoryQuery, PaginatedResult<BodyMeasurementResponseDto>>
     {
-        public async Task<IReadOnlyList<BodyMeasurementResponseDto>> Handle(
+        public async Task<PaginatedResult<BodyMeasurementResponseDto>> Handle(
             GetBodyMeasurementsHistoryQuery request,
             CancellationToken cancellationToken)
         {
-            return await repository.GetAll()
-                .Where(x => x.UserId == request.UserId)
+            var query = repository.GetAll()
+                .Where(x => x.UserId == request.UserId);
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var items = await query
                 .OrderByDescending(x => x.RecordedAt)
                 .ThenByDescending(x => x.Id)
+                .Skip((request.PageIndex - 1) * request.PageSize)
+                .Take(request.PageSize)
                 .Select(x => new BodyMeasurementResponseDto
                 {
                     HeightCm = x.HeightCm,
@@ -26,6 +33,12 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
                     RecordedAt = x.RecordedAt
                 })
                 .ToListAsync(cancellationToken);
+
+            return PaginatedResult<BodyMeasurementResponseDto>.Create(
+                items,
+                totalCount,
+                request.PageIndex,
+                request.PageSize);
         }
     }
 }

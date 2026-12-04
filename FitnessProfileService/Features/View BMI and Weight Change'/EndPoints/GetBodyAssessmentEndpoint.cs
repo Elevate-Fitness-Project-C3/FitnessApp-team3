@@ -1,4 +1,5 @@
-﻿using FitnessProfileService.Features.Shared;
+﻿using FitnessApp.Authentication;
+using FitnessProfileService.Features.Shared;
 using FitnessProfileService.Features.View_BMI_and_Weight_Change_.Orchestrators;
 using MediatR;
 
@@ -10,12 +11,12 @@ namespace FitnessProfileService.Features.View_BMI_and_Weight_Change_.EndPoints
             this IEndpointRouteBuilder app)
         {
             app.MapGet("api/fitness-profile/body-assessment", async (
+                ICurrentUserService currentUser,
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
                 // Temporary UserId until Identity integration.
-                var userId = Guid.Parse(
-                    "11111111-1111-1111-1111-111111111111");
+                var userId = currentUser.UserId;
 
                 var orchestrator = new GetBodyAssessmentOrchestrator(userId);
 

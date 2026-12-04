@@ -1,6 +1,7 @@
 ﻿using FitnessApp.Authentication;
 using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.Queries;
 using FitnessProfileService.Features.Shared;
+using Mapster;
 using MediatR;
 
 namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.EndPoints
@@ -28,24 +29,30 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
             .WithTags("Body Measurements")
             .WithSummary("Get latest body measurement").RequireAuthorization();
 
-            app.MapGet("api/body-measurements/history", async (
-                IMediator mediator,ICurrentUserService currentuserService ,
-                CancellationToken cancellationToken) =>
+            app.MapGet("/api/body-measurements/history", async (
+                IMediator mediator,
+                ICurrentUserService currentUserService,
+                int pageIndex = 1,
+                int pageSize = 10,
+                CancellationToken cancellationToken = default) =>
             {
-                var userId = currentuserService.UserId;
+                var userId = currentUserService.UserId;
 
                 var result = await mediator.Send(
-                    new GetBodyMeasurementsHistoryQuery(userId),
+                    new GetBodyMeasurementsHistoryQuery(userId, pageIndex, pageSize),
                     cancellationToken);
+
+                var viewModel = result.Adapt<BodyMeasurementHistoryViewModel>();
 
                 return Results.Ok(
                     ApiResponse.Ok(
-                        result,
+                        viewModel,
                         "Body measurements history retrieved successfully",
                         StatusCodes.Status200OK));
             })
             .WithTags("Body Measurements")
-            .WithSummary("Get body measurements history").RequireAuthorization();
+            .WithSummary("Get body measurements history")
+            .RequireAuthorization();
         }
     }
 }
