@@ -39,7 +39,7 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingPrograms {
 
             var items = await training
                 .OrderBy(e => e.Id)
-                .Skip(request.requestDto.PageIndex * request.requestDto.PageSize)
+                .Skip((request.requestDto.PageIndex - 1) * request.requestDto.PageSize)
                 .Take(request.requestDto.PageSize)
                 .OrderByDescending(e => e.CreatedAt)
                 .Select(d => new GetTrainingProgramDto {
