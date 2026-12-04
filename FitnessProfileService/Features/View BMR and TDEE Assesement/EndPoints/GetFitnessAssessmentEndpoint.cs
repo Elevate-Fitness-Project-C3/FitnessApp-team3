@@ -27,6 +27,7 @@ namespace FitnessProfileService.Features.View_BMR_and_TDEE_Assesement.EndPoints
             })
             .WithName("GetFitnessAssessment")
             .WithTags("Fitness Assessment")
+            .RequireAuthorization()
             .Produces<FitnessAssessmentViewModel>();
         }
     }

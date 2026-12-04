@@ -17,7 +17,6 @@ namespace FitnessProfileService.Features.OnBoarding.Set_training_preferences.End
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                // Temporary UserId until Identity integration.
                 var userId = currentUser.UserId;
 
                 var orchestrator = new UpdateTrainingPreferencesOrchestrator(
@@ -35,7 +34,8 @@ namespace FitnessProfileService.Features.OnBoarding.Set_training_preferences.End
                         StatusCodes.Status200OK));
             })
             .WithTags("Training Preferences")
-            .WithSummary("Update training preferences");
+            .WithSummary("Update training preferences")
+            .RequireAuthorization();
         }
     }
 }

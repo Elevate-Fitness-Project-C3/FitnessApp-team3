@@ -17,7 +17,7 @@ namespace FitnessProfileService.Features.View_BMI_and_Weight_Change_.Handlers
         {
             var measurements = repository.GetAll()
                 .AsNoTracking()
-                .Where(x => x.UserId == request.UserId);
+                .Where(x => x.UserId == request.UserId && x.FitnessProfile.IsOnboardingCompleted);
 
             var latestHeight = await measurements
                 .Where(x => x.HeightCm > 0)

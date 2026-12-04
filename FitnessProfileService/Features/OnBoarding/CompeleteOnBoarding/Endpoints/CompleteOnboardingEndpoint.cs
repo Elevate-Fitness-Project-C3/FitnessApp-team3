@@ -17,7 +17,6 @@ namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Endpoint
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                // Temporary UserId until Identity integration.
                 var userId = currentUser.UserId;
 
                 var orchestrator = new CompleteOnboardingOrchestrator(
@@ -39,7 +38,8 @@ namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Endpoint
                         StatusCodes.Status200OK));
             })
             .WithTags("Fitness Onboarding")
-            .WithSummary("Complete fitness onboarding");
+            .WithSummary("Complete fitness onboarding")
+            .RequireAuthorization();
         }
     }
 }

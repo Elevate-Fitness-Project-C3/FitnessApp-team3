@@ -31,7 +31,8 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
                         StatusCodes.Status200OK));
             })
             .WithTags("Fitness Profile")
-            .WithSummary("Update fitness profile");
+            .WithSummary("Update fitness profile")
+            .RequireAuthorization();
         }
         public static void MapViewFintnessProfile(this IEndpointRouteBuilder app)
         {
@@ -53,7 +54,8 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
                         StatusCodes.Status200OK));
             })
             .WithTags("Fitness Profile")
-            .WithSummary("Get fitness profile");
+            .WithSummary("Get fitness profile")
+            .RequireAuthorization();
 
 
   

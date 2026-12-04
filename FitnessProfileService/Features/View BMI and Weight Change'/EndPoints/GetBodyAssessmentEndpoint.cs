@@ -15,7 +15,6 @@ namespace FitnessProfileService.Features.View_BMI_and_Weight_Change_.EndPoints
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                // Temporary UserId until Identity integration.
                 var userId = currentUser.UserId;
 
                 var orchestrator = new GetBodyAssessmentOrchestrator(userId);
@@ -31,7 +30,9 @@ namespace FitnessProfileService.Features.View_BMI_and_Weight_Change_.EndPoints
                         StatusCodes.Status200OK));
             })
             .WithTags("Body Assessment")
-            .WithSummary("Get BMI and weight change");
+            .WithSummary("Get BMI and weight change")
+            .WithDescription("BMI is a screening estimate, not a diagnosis or a measure of training experience.")
+            .RequireAuthorization();
         }
     }
 }

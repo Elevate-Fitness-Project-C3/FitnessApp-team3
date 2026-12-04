@@ -16,7 +16,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
             GetBodyMeasurementsHistoryQuery request,
             CancellationToken cancellationToken)
         {
-            var query = repository.GetAll()
+            var query = repository.GetAll().AsNoTracking()
                 .Where(x => x.UserId == request.UserId);
 
             var totalCount = await query.CountAsync(cancellationToken);
@@ -24,7 +24,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
             var items = await query
                 .OrderByDescending(x => x.RecordedAt)
                 .ThenByDescending(x => x.Id)
-                .Skip((request.PageIndex - 1) * request.PageSize)
+                .Skip(checked((request.PageIndex - 1) * request.PageSize))
                 .Take(request.PageSize)
                 .Select(x => new BodyMeasurementResponseDto
                 {
