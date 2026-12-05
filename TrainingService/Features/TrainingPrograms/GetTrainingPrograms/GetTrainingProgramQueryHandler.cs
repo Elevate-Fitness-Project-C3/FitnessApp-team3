@@ -33,15 +33,23 @@ namespace TrainingService.Features.TrainingPrograms.GetTrainingPrograms {
 
 
 
+            if (request.requestDto.PageIndex < 1 || request.requestDto.PageSize is < 1 or > 100 ||
+                ((long)request.requestDto.PageIndex - 1) * request.requestDto.PageSize > int.MaxValue)
+                return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = "Invalid pagination parameters."
+                };
+
             var training = trainingProgramRepository.GetAll().AsNoTracking().Where(e => !e.IsDeleted);
 
             var totalCount = await training.CountAsync(cancellationToken);
 
             var items = await training
-                .OrderBy(e => e.Id)
+                .OrderByDescending(e => e.CreatedAt)
+                .ThenBy(e => e.Id)
                 .Skip((request.requestDto.PageIndex - 1) * request.requestDto.PageSize)
                 .Take(request.requestDto.PageSize)
-                .OrderByDescending(e => e.CreatedAt)
                 .Select(d => new GetTrainingProgramDto {
                     Id = d.Id,
                     Title = d.Title,

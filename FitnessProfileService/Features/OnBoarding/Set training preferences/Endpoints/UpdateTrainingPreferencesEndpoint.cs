@@ -1,4 +1,5 @@
-﻿using FitnessProfileService.Features.OnBoarding.Set_training_preferences.Orchestrators;
+﻿using FitnessApp.Authentication;
+using FitnessProfileService.Features.OnBoarding.Set_training_preferences.Orchestrators;
 using FitnessProfileService.Features.OnBoarding.Set_training_preferences.ViewModels;
 using FitnessProfileService.Features.Shared;
 using MediatR;
@@ -11,13 +12,12 @@ namespace FitnessProfileService.Features.OnBoarding.Set_training_preferences.End
             this IEndpointRouteBuilder app)
         {
             app.MapPut("api/fitness-profile/training-preferences", async (
+                ICurrentUserService currentUser,
                 UpdateTrainingPreferencesViewModel viewModel,
                 IMediator mediator,
                 CancellationToken cancellationToken) =>
             {
-                // Temporary UserId until Identity integration.
-                var userId = Guid.Parse(
-                    "11111111-1111-1111-1111-111111111111");
+                var userId = currentUser.UserId;
 
                 var orchestrator = new UpdateTrainingPreferencesOrchestrator(
                     userId,
@@ -34,7 +34,8 @@ namespace FitnessProfileService.Features.OnBoarding.Set_training_preferences.End
                         StatusCodes.Status200OK));
             })
             .WithTags("Training Preferences")
-            .WithSummary("Update training preferences");
+            .WithSummary("Update training preferences")
+            .RequireAuthorization();
         }
     }
 }
