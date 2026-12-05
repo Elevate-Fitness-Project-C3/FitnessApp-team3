@@ -1,8 +1,10 @@
 ﻿using TrainingService.Dtos.Shared;
 using TrainingService.Dtos.TrainingPrograms;
+using TrainingService.Dtos.TrainingPrograms.ActiveProgram;
 using TrainingService.Dtos.WorkoutPrograms;
 using TrainingService.ViewModels.ProgramWorkouts;
 using TrainingService.ViewModels.Shared;
+using TrainingService.ViewModels.TrainingProgram.ActiveProgram;
 
 namespace TrainingService.ViewModels.TrainingProgram;
 
@@ -71,6 +73,57 @@ public static class Mapper{
                 WorkoutId = slot.WorkoutId,
                 WorkoutName = slot.WorkoutName
             }).ToList()
-        };      
+        };
+    }
+ 
+
+
+    public static ActiveProgramScheduleVM ToVM(this ActiveProgramScheduleDto dto) {
+
+        return new ActiveProgramScheduleVM {
+            UserTrainingProgramId = dto.UserTrainingProgramId,
+            TrainingProgramId = dto.TrainingProgramId,
+            Title = dto.Title,
+            DurationWeeks = dto.DurationWeeks,
+            DaysPerWeek = dto.DaysPerWeek,
+            TotalSlots = dto.TotalSlots,
+            CompletedSlots = dto.CompletedSlots,
+            ProgressPercent = dto.ProgressPercent,
+            NextSuggestedSlot = dto.NextSuggestedSlot?.ToVM(),
+            Weeks = dto.Weeks
+                .Select(week => week.ToVM())
+                .ToList()
+        };
+    }
+
+    public static ProgramWeekVM ToVM(this ProgramWeekDto dto) {
+        return new ProgramWeekVM {
+            WeekNumber = dto.WeekNumber,
+
+            Days = dto.Days
+                .Select(day => day.ToVM())
+                .ToList()
+        };
+    }
+
+    public static ProgramSlotVM ToVM(this ProgramSlotDto dto) {
+        return new ProgramSlotVM {
+            ProgramWorkoutId = dto.ProgramWorkoutId,
+            DayNumber = dto.DayNumber,
+            WorkoutId = dto.WorkoutId,
+            WorkoutName = dto.WorkoutName,
+            IsCompleted = dto.IsCompleted
+        };
+    }
+
+    public static NextSuggestedSlotVM ToVM(
+        this NextSuggestedSlotDto dto) {
+        return new NextSuggestedSlotVM {
+            ProgramWorkoutId = dto.ProgramWorkoutId,
+            WeekNumber = dto.WeekNumber,
+            DayNumber = dto.DayNumber,
+            WorkoutId = dto.WorkoutId,
+            WorkoutName = dto.WorkoutName
+        };
     }
 }

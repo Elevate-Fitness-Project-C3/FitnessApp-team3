@@ -38,7 +38,7 @@ public static class WorkoutEndpoints
 
             var response = EndpointResponse<PaginatedResult<GetWorkoutDto>>.FromResult(result);
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("GetAllWorkouts").RequireAuthorization("Admin");
+        }).WithName("GetAllWorkouts");//.RequireAuthorization("Admin");
 
 
 

@@ -1,10 +1,12 @@
 ﻿using MediatR;
+using System.Security.Claims;
 using TrainingService.Dtos.Shared;
 using TrainingService.Dtos.TrainingPrograms;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram;
 using TrainingService.Features.TrainingPrograms.BrowsePublishedPrograms;
 using TrainingService.Features.TrainingPrograms.CheckProgramPublishReadiness;
 using TrainingService.Features.TrainingPrograms.CreateTrainingProgram;
+using TrainingService.Features.TrainingPrograms.GetActiveProgramSchedule;
 using TrainingService.Features.TrainingPrograms.GetPublishedProgramDetails;
 using TrainingService.Features.TrainingPrograms.GetTrainingProgramById;
 using TrainingService.Features.TrainingPrograms.GetTrainingPrograms;
@@ -19,18 +21,18 @@ public static class TrainingProgramEndpoints {
 
         var group = app.MapGroup("/api/training-programs").WithTags("TrainingPrograms");
 
-        group.MapPost("/", async (CreateTrainingProgramVM viewModel,ISender sender,CancellationToken cancellationToken) => {
-                var dto = viewModel.ToDto();
+        group.MapPost("/", async (CreateTrainingProgramVM viewModel, ISender sender, CancellationToken cancellationToken) => {
+            var dto = viewModel.ToDto();
 
-                var command = new GetTrainingProgramCommand(dto);
+            var command = new GetTrainingProgramCommand(dto);
 
-                var result = await sender.Send(
-                    command, cancellationToken);
+            var result = await sender.Send(
+                command, cancellationToken);
 
-                var response = EndpointResponse<Guid>.FromResult(result);
+            var response = EndpointResponse<Guid>.FromResult(result);
 
-                return Results.Json(response,statusCode: result.StatusCode);
-        }).WithName("CreateTrainingProgram").RequireAuthorization("Admin");
+            return Results.Json(response, statusCode: result.StatusCode);
+        }).WithName("CreateTrainingProgram");//.RequireAuthorization("Admin");
 
 
 
@@ -44,7 +46,7 @@ public static class TrainingProgramEndpoints {
             var response = EndpointResponse<PaginatedResult<GetTrainingProgramDto>>.FromResult(result);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("GetAllTrainingPrograms").RequireAuthorization("Admin");
+        }).WithName("GetAllTrainingPrograms");//.RequireAuthorization("Admin");
 
 
         group.MapGet("/catalog", async ([AsParameters] RequestPaginatedVM viewModel, ISender sender, CancellationToken cancellationToken) => {
@@ -56,7 +58,7 @@ public static class TrainingProgramEndpoints {
             var response = EndpointResponse<PaginatedResult<GetTrainingProgramDto>>.FromResult(result);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("Catalog").RequireAuthorization(); 
+        }).WithName("Catalog");//.RequireAuthorization(); 
 
 
 
@@ -68,7 +70,7 @@ public static class TrainingProgramEndpoints {
             var response = EndpointResponse<GetTrainingProgramDto>.FromResult(result);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("GetTrainingProgramById").RequireAuthorization("Admin");
+        }).WithName("GetTrainingProgramById");//.RequireAuthorization("Admin");
 
 
         group.MapGet("/{programId:guid}/publish-readiness", async (Guid programId, ISender sender, CancellationToken cancellationToken) => {
@@ -81,10 +83,10 @@ public static class TrainingProgramEndpoints {
                 Message = result.Message
             };
 
-            var response =EndpointResponse<ProgramPublishReadinessVM>.FromResult(mappedResult);
+            var response = EndpointResponse<ProgramPublishReadinessVM>.FromResult(mappedResult);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("CheckProgramPublishReadiness").RequireAuthorization("Admin"); 
+        }).WithName("CheckProgramPublishReadiness");//.RequireAuthorization("Admin"); 
 
 
         group.MapGet("/{programId:guid}/published-details", async (Guid programId, ISender sender, CancellationToken cancellationToken) => {
@@ -100,11 +102,11 @@ public static class TrainingProgramEndpoints {
             var response = EndpointResponse<PublishedProgramDetailsVM>.FromResult(mappedResult);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("GetPublishedProgramDetails").RequireAuthorization(); ;
+        }).WithName("GetPublishedProgramDetails");//.RequireAuthorization(); ;
 
 
 
-        group.MapPatch("/{programId:guid}/publish", async (Guid programId,ISender sender, CancellationToken cancellationToken) => {
+        group.MapPatch("/{programId:guid}/publish", async (Guid programId, ISender sender, CancellationToken cancellationToken) => {
 
             var command = new PublishTrainingProgramOrchestrator(programId);
 
@@ -113,7 +115,7 @@ public static class TrainingProgramEndpoints {
             var response = EndpointResponse<Guid>.FromResult(result);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("PublishTrainingProgram").RequireAuthorization("Admin"); ;
+        }).WithName("PublishTrainingProgram");//.RequireAuthorization("Admin"); ;
 
 
         group.MapPatch("/{programId:guid}/archive", async (Guid programId, ISender sender, CancellationToken cancellationToken) => {
@@ -125,8 +127,26 @@ public static class TrainingProgramEndpoints {
             var response = EndpointResponse<Guid>.FromResult(result);
 
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("ArchiveTrainingProgram").RequireAuthorization("Admin"); ;
+        }).WithName("ArchiveTrainingProgram");//.RequireAuthorization("Admin"); ;
 
+
+
+        group.MapGet("/active/schedule", async (Guid userId, ISender sender, CancellationToken cancellationToken) => {
+
+            var result = await sender.Send(new GetActiveProgramScheduleQuery(userId), cancellationToken);
+
+            if (!result.Success)
+                return Results.Json(result, statusCode: result.StatusCode);
+
+            return Results.Ok(new {
+                Success = result.Success,
+                StatusCode = result.StatusCode,
+                Message = result.Message,
+                Data = result.Data!.ToVM()
+            });
+
+        }).WithName("GetActiveProgramSchedule");//.RequireAuthorization();
+        
 
         return app;
     }
