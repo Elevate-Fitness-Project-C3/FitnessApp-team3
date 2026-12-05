@@ -20,6 +20,10 @@ namespace TrainingService.Infrastructure.Context
 
         public DbSet<ProgramWorkout> ProgramWorkouts => Set<ProgramWorkout>();
 
+        public DbSet<SessionExercise> SessionExercises => Set<SessionExercise>();
+        public DbSet<UserTrainingProgram> UserTrainingPrograms => Set<UserTrainingProgram>();
+        public DbSet<WorkoutSession> WorkoutSessions => Set<WorkoutSession>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

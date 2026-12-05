@@ -111,6 +111,58 @@ namespace TrainingService.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrainingService.Domain.Entities.SessionExercise", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("CompletedReps")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CompletedSets")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSkipped")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("WorkoutExerciseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WorkoutSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkoutExerciseId");
+
+                    b.HasIndex("WorkoutSessionId", "WorkoutExerciseId")
+                        .IsUnique();
+
+                    b.ToTable("SessionExercises", (string)null);
+                });
+
             modelBuilder.Entity("TrainingService.Domain.Entities.TrainingProgram", b =>
                 {
                     b.Property<Guid>("Id")
@@ -173,6 +225,51 @@ namespace TrainingService.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrainingService.Domain.Entities.UserTrainingProgram", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StoppedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("TrainingProgramId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrainingProgramId");
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.ToTable("UserTrainingPrograms", (string)null);
+                });
+
             modelBuilder.Entity("TrainingService.Domain.Entities.Workout", b =>
                 {
                     b.Property<Guid>("Id")
@@ -196,14 +293,24 @@ namespace TrainingService.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Workouts");
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("Difficulty");
+
+                    b.ToTable("Workouts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Workout_Difficulty", "[Difficulty] IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_Workout_EstimatedDurationMinutes", "[EstimatedDurationMinutes] > 0");
+                        });
                 });
 
             modelBuilder.Entity("TrainingService.Domain.Entities.WorkoutExercise", b =>
@@ -240,6 +347,7 @@ namespace TrainingService.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal?>("Weight")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<Guid>("WorkoutId")
@@ -249,9 +357,58 @@ namespace TrainingService.Migrations
 
                     b.HasIndex("ExerciseId");
 
-                    b.HasIndex("WorkoutId");
+                    b.HasIndex("WorkoutId", "Order")
+                        .IsUnique();
 
-                    b.ToTable("WorkoutExercises");
+                    b.ToTable("WorkoutExercises", (string)null);
+                });
+
+            modelBuilder.Entity("TrainingService.Domain.Entities.WorkoutSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CanceledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("ProgramWorkoutId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserTrainingProgramId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProgramWorkoutId");
+
+                    b.HasIndex("UserTrainingProgramId", "Status", "ProgramWorkoutId");
+
+                    b.ToTable("WorkoutSessions", (string)null);
                 });
 
             modelBuilder.Entity("TrainingService.Domain.Entities.ProgramWorkout", b =>
@@ -273,23 +430,72 @@ namespace TrainingService.Migrations
                     b.Navigation("Workout");
                 });
 
+            modelBuilder.Entity("TrainingService.Domain.Entities.SessionExercise", b =>
+                {
+                    b.HasOne("TrainingService.Domain.Entities.WorkoutExercise", "WorkoutExercise")
+                        .WithMany()
+                        .HasForeignKey("WorkoutExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TrainingService.Domain.Entities.WorkoutSession", "WorkoutSession")
+                        .WithMany("SessionExercises")
+                        .HasForeignKey("WorkoutSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("WorkoutExercise");
+
+                    b.Navigation("WorkoutSession");
+                });
+
+            modelBuilder.Entity("TrainingService.Domain.Entities.UserTrainingProgram", b =>
+                {
+                    b.HasOne("TrainingService.Domain.Entities.TrainingProgram", "TrainingProgram")
+                        .WithMany()
+                        .HasForeignKey("TrainingProgramId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TrainingProgram");
+                });
+
             modelBuilder.Entity("TrainingService.Domain.Entities.WorkoutExercise", b =>
                 {
                     b.HasOne("TrainingService.Domain.Entities.Exercise", "Exercise")
                         .WithMany("WorkoutExercises")
                         .HasForeignKey("ExerciseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("TrainingService.Domain.Entities.Workout", "Workout")
                         .WithMany("WorkoutExercises")
                         .HasForeignKey("WorkoutId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Exercise");
 
                     b.Navigation("Workout");
+                });
+
+            modelBuilder.Entity("TrainingService.Domain.Entities.WorkoutSession", b =>
+                {
+                    b.HasOne("TrainingService.Domain.Entities.ProgramWorkout", "ProgramWorkout")
+                        .WithMany()
+                        .HasForeignKey("ProgramWorkoutId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TrainingService.Domain.Entities.UserTrainingProgram", "UserTrainingProgram")
+                        .WithMany("WorkoutSessions")
+                        .HasForeignKey("UserTrainingProgramId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ProgramWorkout");
+
+                    b.Navigation("UserTrainingProgram");
                 });
 
             modelBuilder.Entity("TrainingService.Domain.Entities.Exercise", b =>
@@ -302,11 +508,21 @@ namespace TrainingService.Migrations
                     b.Navigation("ProgramWorkouts");
                 });
 
+            modelBuilder.Entity("TrainingService.Domain.Entities.UserTrainingProgram", b =>
+                {
+                    b.Navigation("WorkoutSessions");
+                });
+
             modelBuilder.Entity("TrainingService.Domain.Entities.Workout", b =>
                 {
                     b.Navigation("ProgramWorkouts");
 
                     b.Navigation("WorkoutExercises");
+                });
+
+            modelBuilder.Entity("TrainingService.Domain.Entities.WorkoutSession", b =>
+                {
+                    b.Navigation("SessionExercises");
                 });
 #pragma warning restore 612, 618
         }

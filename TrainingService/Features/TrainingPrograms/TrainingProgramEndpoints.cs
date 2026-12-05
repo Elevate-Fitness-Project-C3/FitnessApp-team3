@@ -1,16 +1,19 @@
 ﻿using MediatR;
+using FitnessApp.Authentication;
 using TrainingService.Dtos.Shared;
 using TrainingService.Dtos.TrainingPrograms;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram;
 using TrainingService.Features.TrainingPrograms.BrowsePublishedPrograms;
 using TrainingService.Features.TrainingPrograms.CheckProgramPublishReadiness;
 using TrainingService.Features.TrainingPrograms.CreateTrainingProgram;
+using TrainingService.Features.TrainingPrograms.GetActiveProgramSchedule;
 using TrainingService.Features.TrainingPrograms.GetPublishedProgramDetails;
 using TrainingService.Features.TrainingPrograms.GetTrainingProgramById;
 using TrainingService.Features.TrainingPrograms.GetTrainingPrograms;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram;
 using TrainingService.ViewModels.Shared;
 using TrainingService.ViewModels.TrainingProgram;
+using TrainingService.ViewModels.TrainingProgram.ActiveProgram;
 
 namespace TrainingService.Features.TrainingPrograms;
 
@@ -127,6 +130,19 @@ public static class TrainingProgramEndpoints {
             return Results.Json(response, statusCode: result.StatusCode);
         }).WithName("ArchiveTrainingProgram").RequireAuthorization(policy => policy.RequireRole("Admin")); ;
 
+
+        group.MapGet("/active/schedule", async (ICurrentUserService currentUser, ISender sender, CancellationToken cancellationToken) => {
+            var query = new GetActiveProgramScheduleQuery(currentUser.UserId);
+            var result = await sender.Send(query, cancellationToken);
+            var mappedResult = new RequestResponse<ActiveProgramScheduleVM> {
+                Data = result.Data?.ToVM(),
+                Success = result.Success,
+                StatusCode = result.StatusCode,
+                Message = result.Message
+            };
+            var response = EndpointResponse<ActiveProgramScheduleVM>.FromResult(mappedResult);
+            return Results.Json(response, statusCode: result.StatusCode);
+        }).WithName("GetActiveProgramSchedule").RequireAuthorization();
 
         return app;
     }
