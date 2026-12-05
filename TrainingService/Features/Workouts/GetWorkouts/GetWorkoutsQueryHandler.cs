@@ -29,7 +29,8 @@ namespace TrainingService.Features.Workouts.GetWorkouts {
                 };
 
 
-            if (request.Request.PageIndex < 0 || request.Request.PageSize <= 0) 
+            if (request.Request.PageIndex < 1 || request.Request.PageSize is < 1 or > 100 ||
+                ((long)request.Request.PageIndex - 1) * request.Request.PageSize > int.MaxValue) 
                 return new RequestResponse<PaginatedResult<GetWorkoutDto>> {
                     Success = false,
                     StatusCode = 400,
@@ -56,6 +57,7 @@ namespace TrainingService.Features.Workouts.GetWorkouts {
                 .OrderByDescending(w => w.CreatedAt)
                 .ThenBy(w => w.Id)
                 .Skip((request.Request.PageIndex - 1) * request.Request.PageSize)
+                .Take(request.Request.PageSize)
                 .Select(w => new GetWorkoutDto {
                     Id = w.Id,
                     Title = w.Title,

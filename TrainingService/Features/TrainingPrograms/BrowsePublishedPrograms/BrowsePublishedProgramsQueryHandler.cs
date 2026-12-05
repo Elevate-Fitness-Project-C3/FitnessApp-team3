@@ -29,6 +29,14 @@ namespace TrainingService.Features.TrainingPrograms.GetPublishedTrainingPrograms
                 };
 
 
+            if (request.RequestDto.PageIndex < 1 || request.RequestDto.PageSize is < 1 or > 100 ||
+                ((long)request.RequestDto.PageIndex - 1) * request.RequestDto.PageSize > int.MaxValue)
+                return new RequestResponse<PaginatedResult<GetTrainingProgramDto>> {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = "Invalid pagination parameters."
+                };
+
             var query = trainingProgramRepository.GetAll()
                 .AsNoTracking()
                 .Where(x =>

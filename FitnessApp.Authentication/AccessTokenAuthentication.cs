@@ -49,6 +49,8 @@ public static class AccessTokenAuthentication
             };
         });
         services.AddAuthorization();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
     }
 
     private static string RequiredSetting(IConfigurationSection section, string name) =>
