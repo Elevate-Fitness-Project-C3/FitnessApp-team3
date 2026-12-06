@@ -2,7 +2,7 @@
 
 namespace TrainingService.ViewModels.Workouts;
 
-public static class WorkoutsViewModelMapper
+public static class WorkoutSessionViewModelMapper
 {
     public static CreateWorkoutDto ToDto(this CreateWorkoutVM viewModel) {
         return new CreateWorkoutDto {
