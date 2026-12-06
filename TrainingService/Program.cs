@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TrainingService.Features.Exercises;
 using TrainingService.Features.TrainingPrograms;
 using TrainingService.Features.Workouts;
+using TrainingService.Features.WorkoutSessions;
 using TrainingService.Infrastructure.Context;
 using TrainingService.Infrastructure.Exceptions;
 
@@ -41,6 +42,7 @@ app.MapExerciseEndpoints();
 app.MapWorkoutEndpoints();
 app.MapTrainingProgramEndpoints();
 app.MapProgramWorkoutEndpoints();
+app.MapWorkoutSessionEndpoints();
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())

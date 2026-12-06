@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TrainingService.Domain.Entities;
+using TrainingService.Domain.Enums;
 
 namespace TrainingService.Infrastructure.Persistence.Configurations {
     public class WorkoutSessionConfiguration: IEntityTypeConfiguration<WorkoutSession> {
@@ -22,6 +23,16 @@ namespace TrainingService.Infrastructure.Persistence.Configurations {
                 x.Status,
                 x.ProgramWorkoutId
             });
+
+
+
+            builder.HasIndex(x => x.UserId)
+               .IsUnique()
+               .HasFilter(
+                   $"[Status] = {(int)WorkoutSessionStatus.InProgress} " +
+                   "AND [IsDeleted] = 0")
+               .HasDatabaseName(
+                   "UX_WorkoutSessions_UserId_InProgress");
         }
     }
 }

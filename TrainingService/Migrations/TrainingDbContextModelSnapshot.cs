@@ -406,6 +406,11 @@ namespace TrainingService.Migrations
 
                     b.HasIndex("ProgramWorkoutId");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_WorkoutSessions_UserId_InProgress")
+                        .HasFilter("[Status] = 1 AND [IsDeleted] = 0");
+
                     b.HasIndex("UserTrainingProgramId", "Status", "ProgramWorkoutId");
 
                     b.ToTable("WorkoutSessions", (string)null);
