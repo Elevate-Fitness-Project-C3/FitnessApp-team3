@@ -16,7 +16,13 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
         {
             var latestMeasurement = await repository.GetAll()
                 .Where(x => x.UserId == request.UserId)
-                .OrderByDescending(x => x.RecordedAt).ThenByDescending(x => x.Id)
+                .OrderByDescending(x => x.RecordedAt)
+                .ThenByDescending(x => x.Id)
+                .Select(x => new
+                {
+                    x.HeightCm,
+                    x.WeightKg
+                })
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (latestMeasurement is null)
