@@ -30,7 +30,7 @@ public static class TrainingProgramEndpoints {
             var result = await sender.Send(command, cancellationToken);
             var response = EndpointResponse<Guid>.FromResult(result);
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("CreateTrainingProgram").RequireAuthorization();// (policy => policy.RequireRole("Admin"));
+        }).WithName("CreateTrainingProgram").RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 
 
@@ -88,25 +88,17 @@ public static class TrainingProgramEndpoints {
 
 
         group.MapPatch("/{programId:guid}/publish", async (Guid programId,ISender sender, CancellationToken cancellationToken) => {
-
             var command = new PublishTrainingProgramOrchestrator(programId);
-
             var result = await sender.Send(command, cancellationToken);
-
             var response = EndpointResponse<Guid>.FromResult(result);
-
             return Results.Json(response, statusCode: result.StatusCode);
         }).WithName("PublishTrainingProgram").RequireAuthorization(policy => policy.RequireRole("Admin")); ;
 
 
         group.MapPatch("/{programId:guid}/archive", async (Guid programId, ISender sender, CancellationToken cancellationToken) => {
-
             var command = new ArchiveTrainingProgramOrchestrator(programId);
-
             var result = await sender.Send(command, cancellationToken);
-
             var response = EndpointResponse<Guid>.FromResult(result);
-
             return Results.Json(response, statusCode: result.StatusCode);
         }).WithName("ArchiveTrainingProgram").RequireAuthorization(policy => policy.RequireRole("Admin")); ;
 
@@ -122,7 +114,7 @@ public static class TrainingProgramEndpoints {
             };
             var response = EndpointResponse<ActiveProgramScheduleVM>.FromResult(mappedResult);
             return Results.Json(response, statusCode: result.StatusCode);
-        }).WithName("GetActiveProgramSchedule").RequireAuthorization();
+        }).WithName("GetActiveProgramSchedule").RequireAuthorization(policy =>policy.RequireRole("User"));
 
         return app;
     }
