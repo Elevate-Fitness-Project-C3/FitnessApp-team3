@@ -9,6 +9,8 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
     {
         public UpdateFitnessProfileViewModelValidator()
         {
+            RuleFor(x => x.DateOfBirth)
+    .LessThan(DateOnly.FromDateTime(DateTime.UtcNow));
             RuleFor(x => x)
                 .Must(HasAtLeastOneValue)
                 .WithMessage("At least one field must be provided.");

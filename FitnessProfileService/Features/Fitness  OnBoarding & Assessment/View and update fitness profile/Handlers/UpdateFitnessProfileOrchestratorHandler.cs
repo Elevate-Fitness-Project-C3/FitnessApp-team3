@@ -16,6 +16,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
         {
             await unitOfWork.ExecuteAsync(async () =>
             {
+                
                 var hasProfileChanges =
                     request.ViewModel.Gender.HasValue ||
                     request.ViewModel.DateOfBirth.HasValue ||
