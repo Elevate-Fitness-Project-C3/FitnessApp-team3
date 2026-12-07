@@ -8,6 +8,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
     {
         public UpdateFitnessProfileOrchestratorValidator()
         {
+
             RuleFor(x => x.UserId)
                 .NotEmpty()
                 .WithMessage("User ID is required.");

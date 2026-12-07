@@ -18,7 +18,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
         {
             var bodyMeasurement = await repository.GetAll()
                 .Where(x => x.UserId == request.UserId)
-                .OrderByDescending(x => x.RecordedAt)
+                .OrderByDescending(x => x.RecordedAt).ThenByDescending(x => x.Id)
                 .Select(x => new BodyMeasurementsDto
                 {
                     HeightCm = x.HeightCm,
