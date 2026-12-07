@@ -25,11 +25,9 @@ public static class WorkoutSessionEndpoints {
                     StatusCode = result.StatusCode,
                     Message = result.Message
                 };
-
                 var response = EndpointResponse<WorkoutSessionVM>.FromResult(mappedResult);
-
                 return Results.Json(response, statusCode: result.StatusCode);
-            }).WithName("StartWorkoutSession");//.RequireAuthorization(policy => policy.RequireRole("User"));
+            }).WithName("StartWorkoutSession").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
 
@@ -39,7 +37,7 @@ public static class WorkoutSessionEndpoints {
                     var result = await sender.Send(command,cancellationToken);
                     var response = EndpointResponse<Guid>.FromResult(result);
                     return Results.Json(response,statusCode: result.StatusCode);
-                }).WithName("RecordSessionExercise"); //.RequireAuthorization(policy => policy.RequireRole("User"));
+                }).WithName("RecordSessionExercise").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
 
@@ -56,7 +54,7 @@ public static class WorkoutSessionEndpoints {
                 var response = EndpointResponse<WorkoutSessionVM>.FromResult(mappedResult);
                 return Results.Json(response,statusCode: result.StatusCode);
 
-            }).WithName("FinishWorkoutSession");//.RequireAuthorization(policy => policy.RequireRole("User"));
+            }).WithName("FinishWorkoutSession").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
 
@@ -72,7 +70,7 @@ public static class WorkoutSessionEndpoints {
                 };
                 var response = EndpointResponse<WorkoutSessionVM>.FromResult(mappedResult);
                 return Results.Json(response,statusCode: result.StatusCode);
-            }).WithName("CancelWorkoutSession");//.RequireAuthorization(policy => policy.RequireRole("User"));
+            }).WithName("CancelWorkoutSession").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
         return app;
