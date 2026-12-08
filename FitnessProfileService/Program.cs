@@ -77,7 +77,8 @@ app.MapBodyMeasurements();
 app.MapGetBodyAssessmentEndpoint();
 app.MapGetFitnessAssessmentEndpoint();
 app.MapGetTdeeForNutritionEndpoint();
-
+app.MapRecordBodyMeasurement();
+app.MapUserPrimaryGoal();
 // Apply EF Core Migrations
 using (var scope = app.Services.CreateScope())
 {

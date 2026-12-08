@@ -16,6 +16,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
         {
             await unitOfWork.ExecuteAsync(async () =>
             {
+                
                 var hasProfileChanges =
                     request.ViewModel.Gender.HasValue ||
                     request.ViewModel.DateOfBirth.HasValue ||
@@ -31,13 +32,20 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
                             request.ViewModel),
                         cancellationToken);
                 }
+                var hasBodyMeasurementChanges =
+                    request.ViewModel.HeightCm.HasValue ||
+                    request.ViewModel.WeightKg.HasValue;
+                if (hasBodyMeasurementChanges) {
 
-                await mediator.Send(
+                    await mediator.Send(
                     new UpdateBodyMeasurementCommand(
                         request.UserId,
                         request.ViewModel.HeightCm,
                         request.ViewModel.WeightKg),
                     cancellationToken);
+
+                }
+
 
             }, cancellationToken);
 
