@@ -10,15 +10,14 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
         public static void MapRecordBodyMeasurement(this IEndpointRouteBuilder app)
         {
             app.MapPost("/api/body-measurements", async (
-                RecordBodyMeasurementCommand command,
-                IMediator mediator,ICurrentUserService currentUser,
+                RecordBodyMeasurementViewModel request,
+                IMediator mediator, ICurrentUserService currentUser,
                 CancellationToken cancellationToken) =>
             {
-                var userId = currentUser.UserId;
-
-                await mediator.Send(
-                    command with { UserId = userId },
-                    cancellationToken);
+                await mediator.Send(new RecordBodyMeasurementCommand(
+                    currentUser.UserId,
+                    request.HeightCm,
+                    request.WeightKg), cancellationToken);
 
                 return Results.Ok(
                     ApiResponse.Ok(
@@ -27,7 +26,7 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
                         StatusCodes.Status200OK));
             })
             .WithTags("Body Measurements")
-            .WithSummary("Record a new body measurement")
+            .WithSummary("Record a new body measurement").RequireAuthorization()
             ;
         }
     }
