@@ -29,7 +29,17 @@ services:
     build:
       context: .
       dockerfile: TrainingService/Dockerfile
-    depends_on: *event-dependencies
+
+    environment:
+      ExternalServices__FitnessProfileService__BaseUrl: "http://fitnessprofileservice:8080/"
+
+    depends_on:
+      database-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      fitnessprofileservice:
+        condition: service_started
 
   progressservice:
     <<: *api

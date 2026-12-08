@@ -7,6 +7,7 @@ using TrainingService.Features.Workouts;
 using TrainingService.Features.WorkoutSessions;
 using TrainingService.Infrastructure.Context;
 using TrainingService.Infrastructure.Exceptions;
+using TrainingService.Infrastructure.HttpClients;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +25,12 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
 
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddHttpClient<IFitnessProfileClient,FitnessProfileClient>(client =>{
+        client.BaseAddress = new Uri(builder.Configuration["ExternalServices:FitnessProfileService:BaseUrl"]!);
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
 
 var app = builder.Build();
 

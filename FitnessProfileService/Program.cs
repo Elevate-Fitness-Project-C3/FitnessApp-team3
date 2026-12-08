@@ -53,9 +53,15 @@ var app = builder.Build();
 // Configure Middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
-if (app.Environment.IsDevelopment())
-{
+
+if (app.Environment.IsDevelopment()) {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options => {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "FitnessProfileService API V1");
+    });
 }
 
 app.UseHttpsRedirection();
