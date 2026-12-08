@@ -1,5 +1,4 @@
-﻿using Azure.Core;
-using FitnessApp.Authentication;
+﻿using FitnessApp.Authentication;
 using FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review_body_measurements.command;
 using FitnessProfileService.Features.Shared;
 using MediatR;
@@ -11,16 +10,14 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.review
         public static void MapRecordBodyMeasurement(this IEndpointRouteBuilder app)
         {
             app.MapPost("/api/body-measurements", async (
-                RecordBodyMeasurementViewModel Vm,
-                IMediator mediator,ICurrentUserService currentUser,
+                RecordBodyMeasurementViewModel request,
+                IMediator mediator, ICurrentUserService currentUser,
                 CancellationToken cancellationToken) =>
             {
-
-
                 await mediator.Send(new RecordBodyMeasurementCommand(
                     currentUser.UserId,
-                    Vm.HeightCm,
-                    Vm.WeightKg), cancellationToken);
+                    request.HeightCm,
+                    request.WeightKg), cancellationToken);
 
                 return Results.Ok(
                     ApiResponse.Ok(

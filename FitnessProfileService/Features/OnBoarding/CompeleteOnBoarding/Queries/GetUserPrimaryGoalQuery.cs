@@ -1,5 +1,4 @@
-﻿using FitnessProfileService.Common.Enums;
-using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Dtos;
+﻿using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Dtos;
 using MediatR;
 
 namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Queries
