@@ -9,7 +9,9 @@ namespace FitnessProfileService.Features.Fitness__OnBoarding___Assessment.View_a
     {
         public UpdateFitnessProfileViewModelValidator()
         {
-
+            RuleFor(x => x)
+                .Must(HasAtLeastOneValue)
+                .WithMessage("At least one field must be provided for update.");
 
             RuleFor(x => x.Gender)
                 .IsInEnum()
