@@ -1,4 +1,5 @@
 ﻿using FitnessProfileService.Common.Enums;
+using FitnessProfileService.Common.Middleware;
 using FitnessProfileService.Domain.Entities;
 using FitnessProfileService.Domain.Repositories;
 using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Queries;
@@ -15,12 +16,17 @@ namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Handlers
             GetUserPrimaryGoalQuery request,
             CancellationToken cancellationToken)
         {
-            var profile = await repository.GetAll()
+            var goal = await repository.GetAll()
+                .AsNoTracking()
                 .Where(x => x.UserId == request.UserId)
-                .Select(x => x.PrimaryGoal)
+                .Select(x => (PrimaryGoal?)x.PrimaryGoal)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            return profile;
+            if (goal is null)
+                throw new NotFoundException(
+                    "Fitness profile not found.");
+
+            return goal.Value;
         }
     }
 }
