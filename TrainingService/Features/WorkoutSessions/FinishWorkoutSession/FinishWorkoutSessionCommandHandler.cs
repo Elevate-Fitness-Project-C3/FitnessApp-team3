@@ -33,10 +33,11 @@ namespace TrainingService.Features.WorkoutSessions.FinishWorkoutSession {
 
 
             var dto = request.Dto;
+            var userId = request.UserId;
 
 
 
-            if (dto.UserId == Guid.Empty || dto.WorkoutSessionId == Guid.Empty) 
+            if (userId == Guid.Empty || dto.WorkoutSessionId == Guid.Empty) 
                return new RequestResponse<WorkoutSessionDto> {
                     Success = false,
                     StatusCode = 400,
@@ -53,7 +54,7 @@ namespace TrainingService.Features.WorkoutSessions.FinishWorkoutSession {
 
             var session = await workoutSessionRepository.GetAll().AsTracking().FirstOrDefaultAsync(x =>
                    x.Id == dto.WorkoutSessionId &&
-                   x.UserId == dto.UserId &&
+                   x.UserId == userId &&
                    !x.IsDeleted,
                    cancellationToken);
 

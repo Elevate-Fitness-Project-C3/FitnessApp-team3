@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Authentication;
+using MediatR;
 using TrainingService.Dtos.Shared;
 using TrainingService.Features.WorkoutSessions.CancelWorkoutSession;
 using TrainingService.Features.WorkoutSessions.FinishWorkoutSession;
@@ -15,37 +16,33 @@ public static class WorkoutSessionEndpoints {
 
         var group = app.MapGroup("/api/workout-sessions").WithTags("WorkoutSessions");
 
-        group.MapPost("/start", async (StartWorkoutSessionVM viewModel,ISender sender,CancellationToken cancellationToken) => {
-                var dto = viewModel.ToDto();
-                var command = new StartWorkoutSessionCommand(dto);
+        group.MapPost("/start", async (Guid programWorkoutId, ISender sender,CancellationToken cancellationToken , ICurrentUserService currentUser) => {
+                var command = new StartWorkoutSessionCommand(currentUser.UserId, programWorkoutId);
                 var result = await sender.Send(command, cancellationToken);
                 var mappedResult = new RequestResponse<WorkoutSessionVM> {
-                    Data = result.Data?.ToVM(),
                     Success = result.Success,
                     StatusCode = result.StatusCode,
                     Message = result.Message
                 };
-
                 var response = EndpointResponse<WorkoutSessionVM>.FromResult(mappedResult);
-
                 return Results.Json(response, statusCode: result.StatusCode);
-            }).WithName("StartWorkoutSession");//.RequireAuthorization(policy => policy.RequireRole("User"));
+            }).WithName("StartWorkoutSession").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
 
-        group.MapPut("/{sessionId:guid}/exercises/{workoutExerciseId:guid}",async (Guid sessionId,Guid workoutExerciseId,RecordSessionExerciseVM viewModel,ISender sender,CancellationToken cancellationToken) => {
+        group.MapPut("/{sessionId:guid}/exercises/{workoutExerciseId:guid}",async (Guid sessionId,Guid workoutExerciseId,RecordSessionExerciseVM viewModel,ISender sender,ICurrentUserService currentUser,CancellationToken cancellationToken) => {
                     var dto = viewModel.ToDto(sessionId,workoutExerciseId);
-                    var command = new RecordSessionExerciseCommand(dto);
+                    var command = new RecordSessionExerciseCommand(currentUser.UserId,dto);
                     var result = await sender.Send(command,cancellationToken);
                     var response = EndpointResponse<Guid>.FromResult(result);
                     return Results.Json(response,statusCode: result.StatusCode);
-                }).WithName("RecordSessionExercise"); //.RequireAuthorization(policy => policy.RequireRole("User"));
+                }).WithName("RecordSessionExercise").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
 
-        group.MapPatch("/{sessionId:guid}/finish", async ( Guid sessionId,FinishWorkoutSessionVM viewModel,ISender sender,CancellationToken cancellationToken) => {
+        group.MapPatch("/{sessionId:guid}/finish", async ( Guid sessionId,FinishWorkoutSessionVM viewModel,ISender sender, ICurrentUserService currentUser, CancellationToken cancellationToken) => {
                 var dto = viewModel.ToDto(sessionId);
-                var command = new FinishWorkoutSessionCommand(dto);
+                var command = new FinishWorkoutSessionCommand(currentUser.UserId,dto);
                 var result = await sender.Send(command,cancellationToken);
                 var mappedResult = new RequestResponse<WorkoutSessionVM> {
                     Data = result.Data?.ToVM(),
@@ -56,13 +53,12 @@ public static class WorkoutSessionEndpoints {
                 var response = EndpointResponse<WorkoutSessionVM>.FromResult(mappedResult);
                 return Results.Json(response,statusCode: result.StatusCode);
 
-            }).WithName("FinishWorkoutSession");//.RequireAuthorization(policy => policy.RequireRole("User"));
+            }).WithName("FinishWorkoutSession").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
 
-        group.MapPatch("/{sessionId:guid}/cancel", async (Guid sessionId,CancelWorkoutSessionVM viewModel, ISender sender,CancellationToken cancellationToken) => {
-                var dto = viewModel.ToDto(sessionId);
-                var command = new CancelWorkoutSessionCommand(dto);
+        group.MapPatch("/{sessionId:guid}/cancel", async (Guid sessionId, Guid workoutSessionId, ISender sender,ICurrentUserService currentUser,CancellationToken cancellationToken) => {
+                var command = new CancelWorkoutSessionCommand(currentUser.UserId,workoutSessionId);
                 var result = await sender.Send(command,cancellationToken);
                 var mappedResult = new RequestResponse<WorkoutSessionVM> {
                     Data = result.Data?.ToVM(),
@@ -72,7 +68,7 @@ public static class WorkoutSessionEndpoints {
                 };
                 var response = EndpointResponse<WorkoutSessionVM>.FromResult(mappedResult);
                 return Results.Json(response,statusCode: result.StatusCode);
-            }).WithName("CancelWorkoutSession");//.RequireAuthorization(policy => policy.RequireRole("User"));
+            }).WithName("CancelWorkoutSession").RequireAuthorization(policy => policy.RequireRole("User"));
 
 
         return app;

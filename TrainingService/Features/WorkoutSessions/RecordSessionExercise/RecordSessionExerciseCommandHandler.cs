@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Threading;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Dtos.Shared;
@@ -40,9 +39,10 @@ namespace TrainingService.Features.WorkoutSessions.RecordSessionExercise {
                     Message = "Record session exercise dto cannot be null"
                 };
 
+            var userId = request.UserId;
             var dto = request.Dto;
 
-            if (dto.UserId == Guid.Empty || dto.WorkoutSessionId == Guid.Empty ||dto.WorkoutExerciseId == Guid.Empty) 
+            if (userId == Guid.Empty || dto.WorkoutSessionId == Guid.Empty ||dto.WorkoutExerciseId == Guid.Empty) 
                return new RequestResponse<Guid> {
                     Success = false,
                     StatusCode = 400,
@@ -53,7 +53,7 @@ namespace TrainingService.Features.WorkoutSessions.RecordSessionExercise {
 
             var session = await workoutSessionRepository.GetAll().AsNoTracking().Where(x =>
                     x.Id == dto.WorkoutSessionId &&
-                    x.UserId == dto.UserId &&
+                    x.UserId == userId &&
                     !x.IsDeleted).Select(x => new {
                     x.Id,
                     x.Status,

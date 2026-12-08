@@ -1,7 +1,6 @@
 ﻿namespace TrainingService.Dtos.WorkoutSessions {
     public class RecordSessionExerciseDto {
 
-        public Guid UserId { get; set; }
 
         public Guid WorkoutSessionId { get; set; }
 

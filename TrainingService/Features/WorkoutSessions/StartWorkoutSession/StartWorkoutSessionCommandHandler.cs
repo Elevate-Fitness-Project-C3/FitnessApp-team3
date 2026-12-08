@@ -35,19 +35,19 @@ namespace TrainingService.Features.WorkoutSessions.StartWorkoutSession {
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
 
-            if(request.Dto == null)
-                throw new ArgumentNullException(nameof(request.Dto));
+          
 
-            var dto = request.Dto;
+            var userId = request.userId;
+            var programWorkoutId = request.programWorkoutId;
 
-            if (dto.UserId == Guid.Empty)
+            if (userId == Guid.Empty)
                 return new RequestResponse<WorkoutSessionDto> {
                     Success = false,
                     StatusCode = 400,
                     Message = "User ID cannot be empty."
                 };
 
-            if (dto.ProgramWorkoutId == Guid.Empty)
+            if (programWorkoutId == Guid.Empty)
                 return new RequestResponse<WorkoutSessionDto> {
                     Success = false,
                     StatusCode = 400,
@@ -58,7 +58,7 @@ namespace TrainingService.Features.WorkoutSessions.StartWorkoutSession {
 
             var activeAttempt = await userTrainingProgramRepository.GetAll().AsNoTracking()
                 .Where(x =>
-                    x.UserId == dto.UserId &&
+                    x.UserId == userId &&
                     x.Status == UserTrainingProgramStatus.Active &&
                     !x.IsDeleted).Select(x => new {
                     x.Id,
@@ -78,7 +78,7 @@ namespace TrainingService.Features.WorkoutSessions.StartWorkoutSession {
 
             var isValidSlot = await programWorkoutRepository.GetAll().AsNoTracking()
                 .AnyAsync(x =>
-                    x.Id == dto.ProgramWorkoutId &&
+                    x.Id == programWorkoutId &&
                     x.TrainingProgramId == activeAttempt.TrainingProgramId &&
                     !x.IsDeleted,
                     cancellationToken);
@@ -94,14 +94,14 @@ namespace TrainingService.Features.WorkoutSessions.StartWorkoutSession {
 
             var existingSession = await workoutSessionRepository.GetAll().AsNoTracking()
                 .FirstOrDefaultAsync(x =>
-                    x.UserId == dto.UserId &&
+                    x.UserId == userId &&
                     x.Status == WorkoutSessionStatus.InProgress &&
                     !x.IsDeleted,
                     cancellationToken);
 
 
             if (existingSession != null) {
-                if (existingSession.ProgramWorkoutId == dto.ProgramWorkoutId &&
+                if (existingSession.ProgramWorkoutId == programWorkoutId &&
                     existingSession.UserTrainingProgramId == activeAttempt.Id) {
                     return new RequestResponse<WorkoutSessionDto> {
                         Success = true,
@@ -129,9 +129,9 @@ namespace TrainingService.Features.WorkoutSessions.StartWorkoutSession {
 
             var session = new WorkoutSession {
                 Id = Guid.NewGuid(),
-                UserId = dto.UserId,
+                UserId = userId,
                 UserTrainingProgramId = activeAttempt.Id,
-                ProgramWorkoutId = dto.ProgramWorkoutId,
+                ProgramWorkoutId = programWorkoutId,
                 Status = WorkoutSessionStatus.InProgress,
                 StartedAt = DateTime.UtcNow,
                 CreatedAt = DateTime.UtcNow,
@@ -158,13 +158,13 @@ namespace TrainingService.Features.WorkoutSessions.StartWorkoutSession {
 
                 var concurrentSession = await workoutSessionRepository.GetAll().AsNoTracking()
                     .FirstOrDefaultAsync(x =>
-                        x.UserId == dto.UserId &&
+                        x.UserId == userId &&
                         x.Status == WorkoutSessionStatus.InProgress &&
                         !x.IsDeleted,
                         cancellationToken);
 
                 if (concurrentSession != null &&
-                    concurrentSession.ProgramWorkoutId == dto.ProgramWorkoutId &&
+                    concurrentSession.ProgramWorkoutId == programWorkoutId &&
                     concurrentSession.UserTrainingProgramId == activeAttempt.Id) {
 
                     return new RequestResponse<WorkoutSessionDto> {

@@ -6,17 +6,8 @@ public static class WorkoutSessionViewModelMapper {
 
 
 
-    public static StartWorkoutSessionDto ToDto(this StartWorkoutSessionVM viewModel) {
-        return new StartWorkoutSessionDto {
-            UserId = viewModel.UserId,
-            ProgramWorkoutId = viewModel.ProgramWorkoutId
-        };
-    }
-
-
     public static RecordSessionExerciseDto ToDto(this RecordSessionExerciseVM viewModel,Guid sessionId,Guid workoutExerciseId) {
         return new RecordSessionExerciseDto {
-            UserId = viewModel.UserId,
             WorkoutSessionId = sessionId,
             WorkoutExerciseId = workoutExerciseId,
             CompletedSets = viewModel.CompletedSets,
@@ -29,18 +20,11 @@ public static class WorkoutSessionViewModelMapper {
 
     public static FinishWorkoutSessionDto ToDto(this FinishWorkoutSessionVM viewModel,Guid sessionId) {
         return new FinishWorkoutSessionDto {
-            UserId = viewModel.UserId,
             WorkoutSessionId = sessionId,
             IsConfirmed = viewModel.IsConfirmed
         };
     }
 
-    public static CancelWorkoutSessionDto ToDto(this CancelWorkoutSessionVM viewModel,Guid sessionId) {
-        return new CancelWorkoutSessionDto {
-            UserId = viewModel.UserId,
-            WorkoutSessionId = sessionId
-        };
-    }
 
     public static WorkoutSessionVM ToVM(this WorkoutSessionDto dto) {
         return new WorkoutSessionVM {

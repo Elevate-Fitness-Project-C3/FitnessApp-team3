@@ -26,9 +26,12 @@ namespace TrainingService.Features.WorkoutSessions.CancelWorkoutSession {
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
 
-            var dto = request.Dto;
+            var workoutSessionId = request.workoutSessionId;
+            var userId = request.userId;
 
-            if (dto.UserId == Guid.Empty || dto.WorkoutSessionId == Guid.Empty) 
+
+
+            if (workoutSessionId == Guid.Empty) 
                 return new RequestResponse<WorkoutSessionDto> {
                     Success = false,
                     StatusCode = 400,
@@ -37,8 +40,8 @@ namespace TrainingService.Features.WorkoutSessions.CancelWorkoutSession {
 
 
             var session = await workoutSessionRepository.GetAll().AsTracking().FirstOrDefaultAsync(x =>
-                    x.Id == dto.WorkoutSessionId &&
-                    x.UserId == dto.UserId &&
+                    x.Id == workoutSessionId &&
+                    x.UserId == userId &&
                     !x.IsDeleted,
                     cancellationToken);
 

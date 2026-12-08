@@ -1,7 +1,6 @@
 ﻿namespace TrainingService.ViewModels.WorkoutSessions {
     public class RecordSessionExerciseVM {
 
-        public Guid UserId { get; set; }
 
         public int? CompletedSets { get; set; }
 

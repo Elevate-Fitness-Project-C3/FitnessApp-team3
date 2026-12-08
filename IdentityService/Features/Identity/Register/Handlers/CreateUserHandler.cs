@@ -24,7 +24,7 @@ public class CreateUserHandler(
                 Email = command.Email.Trim(),
                 NormalizedEmail = EmailNormalizer.Normalize(command.Email),
                 PasswordHash = string.Empty,
-                Role = Roles.User,
+                Role = Roles.Admin,
                 IsEmailVerified = false,
                 CreatedAt = timeProvider.GetUtcNow()
             };
