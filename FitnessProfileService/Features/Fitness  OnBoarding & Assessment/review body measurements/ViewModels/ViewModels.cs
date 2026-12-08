@@ -17,3 +17,10 @@ public class BodyMeasurementResponseViewModel
     public decimal WeightKg { get; set; }
     public DateTime RecordedAt { get; set; }
 }
+
+
+public class RecordBodyMeasurementViewModel
+{
+    public decimal HeightCm { get; set; }
+    public decimal WeightKg { get; set; }
+}

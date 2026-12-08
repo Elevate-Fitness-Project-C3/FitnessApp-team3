@@ -1,7 +1,7 @@
-﻿using FitnessProfileService.Common.Enums;
-using FitnessProfileService.Common.Middleware;
+﻿using FitnessProfileService.Common.Middleware;
 using FitnessProfileService.Domain.Entities;
 using FitnessProfileService.Domain.Repositories;
+using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Dtos;
 using FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Queries;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,23 +10,30 @@ namespace FitnessProfileService.Features.OnBoarding.CompeleteOnBoarding.Handlers
 {
     public class GetUserPrimaryGoalQueryHandler(
         IGeneralRepository<FitnessProfile> repository)
-        : IRequestHandler<GetUserPrimaryGoalQuery, PrimaryGoal>
+        : IRequestHandler<GetUserPrimaryGoalQuery, UserTrainingProfileDto>
     {
-        public async Task<PrimaryGoal> Handle(
+        public async Task<UserTrainingProfileDto> Handle(
             GetUserPrimaryGoalQuery request,
             CancellationToken cancellationToken)
         {
-            var goal = await repository.GetAll()
+            var result = await repository.GetAll()
                 .AsNoTracking()
-                .Where(x => x.UserId == request.UserId)
-                .Select(x => (PrimaryGoal?)x.PrimaryGoal)
+                .Where(x =>
+                    x.UserId == request.UserId &&
+                    x.IsOnboardingCompleted)
+                .Select(x => new UserTrainingProfileDto
+                {
+                    UserId = x.UserId,
+                    PrimaryGoal = x.PrimaryGoal,
+                    AvailableDaysPerWeek = x.AvailableDaysPerWeek
+                })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (goal is null)
+            if (result is null)
                 throw new NotFoundException(
-                    "Fitness profile not found.");
+                    "Completed fitness profile not found.");
 
-            return goal.Value;
+            return result;
         }
     }
 }
